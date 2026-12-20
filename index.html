@@ -110,7 +110,7 @@ var read={},queue=[],champ=0,idx=1,ED=null;
 function slug(s){return s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function cover(i){
   var b=CFG.books[i];
-  return '<span class="cover" style="background:'+COLORS[i%COLORS.length]+'"><span class="t">'+fmt(b.t)+'</span><span class="m">'+esc(b.m)+' '+esc(CFG.year)+'</span>'+'<img alt="" src="'+esc(b.c||('covers/'+slug(b.t)+'.jpg'))+'" onerror="this.remove()"></span>';
+  return '<span class="cover" style="background:'+COLORS[i%COLORS.length]+'"><span class="t">'+fmt(b.t)+'</span><span class="m">'+esc(b.m)+' '+esc(CFG.year)+'</span>'+'<img alt="" src="'+esc(b.c||('Covers/'+slug(b.t)+'.jpg'))+'" onerror="this.remove()"></span>';
 }
 function show(n){["s1","s2","s3","s4"].forEach(function(s){$(s).hidden=(s!=="s"+n)});window.scrollTo(0,0)}
 function head(){
