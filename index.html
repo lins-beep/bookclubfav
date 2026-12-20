@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ellina’s Book Club: Your Favourite</title>
+<meta name="claude:search" content="A small mini app for Ellina’s Book Club. Tick the 2026 books you read, pick a favourite in head-to-head duels, and get a screenshot-ready card with a short note about your taste. Plum and cream, a bit like a bookish bracket or a Spotify Wrapped for books.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#3D2339;--plum2:#552F4F;--cream:#F8F1EA;--gold:#E4B363;--ink:#2A1727;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;background:var(--plum);color:var(--cream);font-family:'Outfit',system-ui,sans-serif}
+h1,h2,.hand{font-family:'Gaegu','Comic Sans MS',cursive;font-weight:700;letter-spacing:.04em}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:clamp(34px,8vw,52px);text-align:center;margin:8px 0 4px;line-height:1}
+.sub{text-align:center;opacity:.85;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(4,1fr)}}
+.book{position:relative;border:0;padding:0;background:none;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.cover{aspect-ratio:2/3;border-radius:6px 10px 10px 6px;padding:10px 9px 9px 14px;display:flex;flex-direction:column;justify-content:space-between;color:var(--cream);box-shadow:inset 6px 0 0 rgba(0,0,0,.22);overflow:hidden;position:relative}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .t{font-family:'Gaegu','Comic Sans MS',cursive;font-weight:700;font-size:clamp(17px,4.6vw,24px);line-height:1.02}
+.cover .m{font-size:11px;opacity:.8}
+.big .cover .t{font-size:clamp(20px,5.4vw,30px)}
+.book .tick{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--ink);display:none;align-items:center;justify-content:center;font-weight:700}
+.book.on .tick{display:flex}
+.book:not(.on) .cover{opacity:.5}
+.book:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.bar{position:sticky;bottom:0;padding:14px 0 10px;background:linear-gradient(transparent,var(--plum) 35%);margin-top:10px;text-align:center}
+.btn{font:inherit;font-weight:600;border:0;border-radius:999px;background:var(--gold);color:var(--ink);padding:14px 28px;font-size:17px;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.link{background:none;border:0;color:var(--cream);opacity:.75;text-decoration:underline;font:inherit;cursor:pointer;margin-top:12px}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.duel .book:active .cover{transform:scale(.98)}
+.q{text-align:center;font-size:26px;margin:0}
+.prog{height:6px;border-radius:3px;background:var(--plum2);overflow:hidden;margin:14px 0 4px}
+.prog i{display:block;height:100%;background:var(--gold)}
+.small{text-align:center;opacity:.8;font-size:14px;margin:6px 0 0}
+.title-row{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:15px;text-align:center}
+.wrap{display:flex;flex-direction:column;align-items:center}
+.card{width:min(100%,calc((100dvh - 90px)*9/16));aspect-ratio:9/16;background:var(--cream);color:var(--ink);border-radius:18px;padding:7% 8%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;margin:0 auto}
+.card h2{margin:0;font-size:clamp(26px,7.5vw,40px);line-height:1;color:var(--plum)}
+.card .lbl{margin:0;font-size:clamp(13px,3.6vw,17px);color:var(--plum2)}
+.card .pick{width:58%}
+.card .name{font-size:clamp(22px,6vw,32px);line-height:1.05;color:var(--plum);margin:0}
+.card .note{font-size:clamp(14px,3.9vw,18px);line-height:1.35;margin:0;padding:0 2%}
+.card .foot{font-size:clamp(11px,3vw,13px);color:var(--plum2);margin:0}
+.hint{max-width:420px;text-align:center;font-size:13px;opacity:.7;margin:14px auto 0}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.cover{transition:transform .12s}}
+.ap{font-family:'Outfit',system-ui,sans-serif;font-weight:600;margin:0 -.12em 0 -.04em}
+.fld{display:block;width:100%;font:inherit;color:var(--cream);background:var(--plum2);border:1px solid rgba(248,241,234,.25);border-radius:8px;padding:9px 10px;margin:4px 0}
+.row{background:rgba(255,255,255,.05);border-radius:12px;padding:10px;margin:10px 0}
+.row .acts{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.lab{font-size:13px;opacity:.75;margin-top:6px;display:block}
+.two{display:grid;grid-template-columns:1fr 90px;gap:8px}
+.msg{text-align:center;font-size:14px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+<section id="s1">
+  <h1 id="h1"></h1>
+  <p class="sub" id="sub"></p>
+  <div class="grid" id="grid"></div>
+  <div class="bar"><button class="btn" id="go" disabled>Pick at least 1</button>
+  <div><button class="link" id="edit" hidden>Edit books and names</button></div></div>
+</section>
+<section id="s2" hidden>
+  <p class="q hand">Which did you enjoy more?</p>
+  <div class="prog"><i id="pb"></i></div>
+  <p class="small" id="pt"></p>
+  <div class="duel" id="duel"></div>
+  <div style="text-align:center"><button class="link" id="restart">Start over</button></div>
+</section>
+<section id="s3" hidden>
+  <div class="wrap">
+    <div class="card" id="card"></div>
+    <p class="hint">Screenshot the card and share it in your story.</p>
+    <button class="link" id="again">Play again</button>
+  </div>
+</section>
+<section id="s4" hidden>
+  <h1 class="hand" style="font-size:36px">Edit</h1>
+  <label class="lab">Club name</label><input class="fld" id="eclub">
+  <label class="lab">Year</label><input class="fld" id="eyear" inputmode="numeric">
+  <div id="erows"></div>
+  <div class="bar">
+    <button class="btn" id="eadd" style="background:var(--plum2);color:var(--cream)">Add a book</button>
+    <button class="btn" id="esave">Save changes</button>
+    <div><button class="link" id="eclear">Clear all books (new year)</button> <button class="link" id="ecancel">Cancel</button></div>
+    <p class="msg" id="emsg"></p>
+  </div>
+</section>
+</main>
+<script id="cfg" type="application/json">{"club": "Ellina’s Book Club", "year": "2026", "books": [{"t": "Homegoing", "m": "Jan", "n": "You like a story that spans generations and still finds a way to wreck you."}, {"t": "Bridget Jones’s Diary", "m": "Feb", "n": "You know comfort when you see it, and you’re not embarrassed about it."}, {"t": "Strange Pictures", "m": "Mar", "n": "You enjoy a puzzle that makes you uneasy. With the lights on, though."}, {"t": "The True True Story of Raja the Gullible (and his mother)", "m": "Apr", "n": "You like stories that are funny and warm at the same time."}, {"t": "Project Hail Mary", "m": "May", "n": "You believe in science, teamwork and one very good alien friend."}, {"t": "The School for Good Mothers", "m": "Jun", "n": "You’re brave enough to pick the book that makes you furious, and then talk about it."}, {"t": "Yesteryear", "m": "Jul", "n": "You like a narrator you can’t quite trust, and arguing about her afterwards."}, {"t": "Death with Interruptions", "m": "Aug", "n": "You’ll commit to a strange idea and follow it all the way. Rare taste."}, {"t": "Verity", "m": "Sep", "n": "You live for a twist and read the last chapter with a hand over your mouth."}, {"t": "Witchcraft for Wayward Girls", "m": "Oct", "n": "You like a bit of magic, a lot of secrets and women who refuse to behave."}, {"t": "Killers of the Flower Moon", "m": "Nov", "n": "You want the true story, even when it’s hard to read."}, {"t": "Small Things Like These", "m": "Dec", "n": "Quiet courage moves you more than loud heroics."}, {"t": "Oona Out of Order", "m": "Dec", "n": "You’re a romantic about time, second chances and living it all out of order."}]}</script>
+<script>
+var SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+var CFG=JSON.parse(document.getElementById("cfg").textContent);
+var COLORS=["#7A2E4A","#2F5D62","#A5601E","#4A4E8C","#2E6B4F","#8C3B3B","#5C4B8A","#3E5C76","#8F5F2A","#6B2D5C","#2D6A6A","#A04668","#4F5D2F"];
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt(s){return esc(s).replace(/[’']/g,'<span class="ap">’</span>')}
+var read={},queue=[],champ=0,idx=1,ED=null;
+
+function cover(i){
+  var b=CFG.books[i];
+  return '<span class="cover" style="background:'+COLORS[i%COLORS.length]+'"><span class="t">'+fmt(b.t)+'</span><span class="m">'+esc(b.m)+' '+esc(CFG.year)+'</span></span>';
+}
+function show(n){["s1","s2","s3","s4"].forEach(function(s){$(s).hidden=(s!=="s"+n)});window.scrollTo(0,0)}
+function head(){
+  $("h1").innerHTML=fmt(CFG.club);
+  $("sub").textContent="Tick every book you read in "+CFG.year+".";
+  document.title=CFG.club+": Your Favourite";
+}
+function buildGrid(){
+  var g=$("grid");g.innerHTML="";
+  CFG.books.forEach(function(b,i){
+    var el=document.createElement("button");
+    el.className="book"+(read[i]?" on":"");el.type="button";
+    el.setAttribute("aria-pressed",!!read[i]);el.setAttribute("aria-label",b.t);
+    el.innerHTML=cover(i)+'<span class="tick" aria-hidden="true">✓</span>';
+    el.onclick=function(){read[i]=!read[i];buildGrid();upd()};
+    g.appendChild(el);
+  });
+}
+function upd(){
+  var n=Object.keys(read).filter(function(k){return read[k]}).length,go=$("go");
+  go.disabled=n<1;
+  go.textContent=n<1?"Pick at least 1":(n===1?"See my favourite":"Start duels ("+n+" books)");
+}
+function start(){
+  queue=CFG.books.map(function(_,i){return i}).filter(function(i){return read[i]});
+  for(var k=queue.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=queue[k];queue[k]=queue[j];queue[j]=t}
+  if(queue.length<2){champ=queue[0];return result()}
+  champ=queue[0];idx=1;duel();show(2);
+}
+function duel(){
+  var ch=queue[idx],d=$("duel");
+  $("pb").style.width=((idx-1)/(queue.length-1)*100)+"%";
+  $("pt").textContent="Duel "+idx+" of "+(queue.length-1);
+  d.innerHTML="";
+  [champ,ch].forEach(function(i){
+    var el=document.createElement("button");el.type="button";el.className="book big";
+    el.setAttribute("aria-label",CFG.books[i].t);
+    el.innerHTML=cover(i);
+    el.onclick=function(){champ=i;idx++;if(idx>=queue.length)result();else duel()};
+    d.appendChild(el);
+  });
+}
+function result(){
+  var b=CFG.books[champ];
+  $("card").innerHTML=
+   '<p class="lbl hand">'+fmt(CFG.club)+' '+esc(CFG.year)+'</p>'+
+   '<h2 class="hand">My favourite book of the year</h2>'+
+   '<div class="pick book big">'+cover(champ)+'</div>'+
+   '<p class="name hand">'+fmt(b.t)+'</p>'+
+   '<p class="note">'+esc(b.n)+'</p>'+
+   '<p class="foot">'+queue.length+' of '+CFG.books.length+' books read</p>';
+  show(3);
+}
+/* editor */
+function erows(){
+  var box=$("erows");box.innerHTML="";
+  ED.books.forEach(function(b,i){
+    var r=document.createElement("div");r.className="row";
+    r.innerHTML='<div class="two"><div><span class="lab">Title</span><input class="fld" data-k="t"></div><div><span class="lab">Month</span><input class="fld" data-k="m"></div></div>'+
+      '<span class="lab">What it says about the reader</span><input class="fld" data-k="n">'+
+      '<div class="acts"><span class="lab">Book '+(i+1)+'</span><button class="link" type="button">Remove</button></div>';
+    r.querySelectorAll("input").forEach(function(inp){inp.value=b[inp.dataset.k];inp.oninput=function(){b[inp.dataset.k]=inp.value}});
+    r.querySelector("button").onclick=function(){ED.books.splice(i,1);erows()};
+    box.appendChild(r);
+  });
+}
+function openEd(){
+  ED=JSON.parse(JSON.stringify(CFG));
+  $("eclub").value=ED.club;$("eyear").value=ED.year;$("emsg").textContent="";
+  erows();show(4);
+}
+$("eadd").onclick=function(){ED.books.push({t:"",m:"",n:""});erows();window.scrollTo(0,document.body.scrollHeight)};
+$("eclear").onclick=function(){ED.books=[];erows()};
+$("ecancel").onclick=function(){show(1)};
+$("esave").onclick=async function(){
+  ED.club=$("eclub").value.trim()||"Book club";ED.year=$("eyear").value.trim();
+  ED.books=ED.books.filter(function(b){return b.t.trim()});
+  var m=$("emsg");m.textContent="Saving…";
+  try{
+    var art=await claude.use("artifact");
+    var json=JSON.stringify(ED).replace(/</g,"\\u003c");
+    var out=SRC.replace(/(<script id="cfg" type="application\/json">)[\s\S]*?(<\/script>)/,function(x,a,b){return a+json+b});
+    await art.publish(out);
+  }catch(e){m.textContent="Couldn’t save: "+((e&&e.message)||e)}
+};
+$("go").onclick=start;
+$("restart").onclick=function(){show(1)};
+$("again").onclick=function(){show(1)};
+$("edit").onclick=openEd;
+head();buildGrid();upd();
+(async function(){try{var u=await claude.use("user");if(u&&await u.isOwner()&&await claude.use("artifact"))$("edit").hidden=false}catch(e){}})();
+</script>
+</body>
+</html>
