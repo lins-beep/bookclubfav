@@ -107,9 +107,10 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&am
 function fmt(s){return esc(s).replace(/[’']/g,'<span class="ap">’</span>')}
 var read={},queue=[],champ=0,idx=1,ED=null;
 
+function slug(s){return s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
 function cover(i){
   var b=CFG.books[i];
-  return '<span class="cover" style="background:'+COLORS[i%COLORS.length]+'"><span class="t">'+fmt(b.t)+'</span><span class="m">'+esc(b.m)+' '+esc(CFG.year)+'</span></span>';
+  return '<span class="cover" style="background:'+COLORS[i%COLORS.length]+'"><span class="t">'+fmt(b.t)+'</span><span class="m">'+esc(b.m)+' '+esc(CFG.year)+'</span>'+'<img alt="" src="'+esc(b.c||('covers/'+slug(b.t)+'.jpg'))+'" onerror="this.remove()"></span>';
 }
 function show(n){["s1","s2","s3","s4"].forEach(function(s){$(s).hidden=(s!=="s"+n)});window.scrollTo(0,0)}
 function head(){
@@ -196,8 +197,9 @@ $("esave").onclick=async function(){
   }catch(e){m.textContent="Couldn’t save: "+((e&&e.message)||e)}
 };
 $("go").onclick=start;
-$("restart").onclick=function(){show(1)};
-$("again").onclick=function(){show(1)};
+function reset(){read={};buildGrid();upd();show(1)}
+$("restart").onclick=reset;
+$("again").onclick=reset;
 $("edit").onclick=openEd;
 head();buildGrid();upd();
 (async function(){try{var u=await claude.use("user");if(u&&await u.isOwner()&&await claude.use("artifact"))$("edit").hidden=false}catch(e){}})();
